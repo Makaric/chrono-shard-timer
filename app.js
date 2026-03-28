@@ -71,6 +71,22 @@ class ChronoShard {
       gain.gain.linearRampToValueAtTime(0, now + 1.0);
       osc.start(now);
       osc.stop(now + 1.0);
+    } else if (type === 'stop') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.1);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'reset') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.2);
     }
   }
 
@@ -97,6 +113,7 @@ class ChronoShard {
 
   stop() {
     if (!this.isRunning) return;
+    this.playSound('stop');
     this.isRunning = false;
     this.btnStart.classList.replace('off', 'on');
     this.btnStop.classList.replace('on', 'off');
@@ -107,6 +124,7 @@ class ChronoShard {
 
   reset() {
     this.stop();
+    this.playSound('reset');
     this.phase = 'work';
     this.cycle = 1;
     this.timeLeft = parseInt(this.workMinSelect.value) * 60;
