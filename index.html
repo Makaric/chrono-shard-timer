@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrono-Shard — Focus Timer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="casing">
+    <header class="plate">
+      <h1 class="brand">CHRONO-SHARD</h1>
+      <span class="sub">FOCUS PROTOCOL</span>
+    </header>
+
+    <div class="display">
+      <span id="minutes" class="digit">25</span>
+      <span class="colon">:</span>
+      <span id="seconds" class="digit">00</span>
+    </div>
+
+    <div class="phase-indicator">
+      <span id="phaseLabel" class="phase-text">WORK</span>
+      <span id="cycleCount" class="cycle-text">#1</span>
+    </div>
+
+    <div class="controls">
+      <button id="btnStart" class="toggle on">START</button>
+      <button id="btnStop" class="toggle off" disabled>STOP</button>
+      <button id="btnReset" class="toggle">RESET</button>
+    </div>
+
+    <div class="config">
+      <label class="dial">
+        <span>WORK</span>
+        <select id="workMin">
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <label class="dial">
+        <span>BREAK</span>
+        <select id="breakMin">
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

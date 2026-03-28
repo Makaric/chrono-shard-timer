@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #1a1008;
+  color: #d4a04a;
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* --- Main casing --- */
+.casing {
+  width: 400px;
+  max-width: 95vw;
+  background:
+    linear-gradient(135deg, #1e1510 0%, #0f0a06 100%);
+  border: 2px solid #3a2a18;
+  border-radius: 12px;
+  padding: 32px 24px;
+  box-shadow:
+    0 0 40px rgba(212, 160, 74, 0.06),
+    inset 0 1px 0 rgba(255, 200, 100, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+/* --- Header plate --- */
+.plate {
+  margin-bottom: 24px;
+}
+
+.brand {
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: #c48a2a;
+  text-shadow: 0 0 12px rgba(196, 138, 42, 0.4);
+}
+
+.sub {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #5a4a30;
+  margin-top: 4px;
+}
+
+/* --- Nixie display --- */
+.display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.digit {
+  font-size: 72px;
+  font-weight: 400;
+  color: #ff9020;
+  text-shadow:
+    0 0 20px rgba(255, 144, 32, 0.6),
+    0 0 40px rgba(255, 144, 32, 0.3),
+    0 0 80px rgba(255, 100, 0, 0.15);
+  min-width: 100px;
+  display: inline-block;
+}
+
+.colon {
+  font-size: 60px;
+  color: #ff9020;
+  text-shadow: 0 0 15px rgba(255, 144, 32, 0.5);
+  animation: blink 1s step-end infinite;
+}
+
+/* --- Phase indicator --- */
+.phase-indicator {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.phase-text {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: #c48a2a;
+}
+
+.phase-text.break {
+  color: #2aaa6a;
+  text-shadow: 0 0 10px rgba(42, 170, 106, 0.4);
+}
+
+.cycle-text {
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #5a4a30;
+}
+
+/* --- Toggle buttons --- */
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.toggle {
+  background: #2a1e10;
+  color: #d4a04a;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 2px;
+  border: 1px solid #3a2a18;
+  border-radius: 6px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle:hover:not(:disabled) {
+  background: #3a2a18;
+  box-shadow: 0 0 12px rgba(212, 160, 74, 0.15);
+}
+
+.toggle:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.toggle.on {
+  border-color: #c48a2a;
+  color: #ff9020;
+}
+
+.toggle.off {
+  border-color: #8a3030;
+  color: #cc4444;
+}
+
+/* --- Config dials --- */
+.config {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #5a4a30;
+}
+
+.dial select {
+  background: #1a1008;
+  color: #d4a04a;
+  font-family: inherit;
+  font-size: 14px;
+  border: 1px solid #3a2a18;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+/* --- Animations --- */
+@keyframes blink {
+  50% { opacity: 0; }
+}
