@@ -1,103 +1,129 @@
 class ChronoShard {
   constructor() {
-    this.workMin = 25;
-    this.breakMin = 5;
-    this.remaining = this.workMin * 60;
+    this.elMinutes = document.getElementById('minutes');
+    this.elSeconds = document.getElementById('seconds');
+    this.elPhaseLabel = document.getElementById('phaseLabel');
+    this.elCycleCount = document.getElementById('cycleCount');
+
+    this.btnStart = document.getElementById('btnStart');
+    this.btnStop = document.getElementById('btnStop');
+    this.btnReset = document.getElementById('btnReset');
+
+    this.workMinSelect = document.getElementById('workMin');
+    this.breakMinSelect = document.getElementById('breakMin');
+
+    this.isRunning = false;
     this.phase = 'work'; // 'work' | 'break'
     this.cycle = 1;
-    this.timer = null;
-    this.running = false;
+    this.timeLeft = parseInt(this.workMinSelect.value) * 60;
+    this.timerId = null;
+    this.audioCtx = null;
 
-    this.els = {
-      minutes: document.getElementById('minutes'),
-      seconds: document.getElementById('seconds'),
-      phase: document.getElementById('phaseLabel'),
-      cycle: document.getElementById('cycleCount'),
-      start: document.getElementById('btnStart'),
-      stop: document.getElementById('btnStop'),
-      reset: document.getElementById('btnReset'),
-      workSel: document.getElementById('workMin'),
-      breakSel: document.getElementById('breakMin')
-    };
-
-    this.els.start.addEventListener('click', () => this.start());
-    this.els.stop.addEventListener('click', () => this.stop());
-    this.els.reset.addEventListener('click', () => this.reset());
-    this.els.workSel.addEventListener('change', () => this.configure());
-    this.els.breakSel.addEventListener('change', () => this.configure());
-
+    this.bindEvents();
     this.updateDisplay();
   }
 
-  start() {
-    if (this.running) return;
-    this.running = true;
-    this.els.start.disabled = true;
-    this.els.stop.disabled = false;
-    this.els.workSel.disabled = true;
-    this.els.breakSel.disabled = true;
+  bindEvents() {
+    this.btnStart.addEventListener('click', () => this.start());
+    this.btnStop.addEventListener('click', () => this.stop());
+    this.btnReset.addEventListener('click', () => this.reset());
 
-    this.timer = setInterval(() => this.tick(), 1000);
+    this.workMinSelect.addEventListener('change', () => {
+      if (!this.isRunning && this.phase === 'work') this.reset();
+    });
+    this.breakMinSelect.addEventListener('change', () => {
+      if (!this.isRunning && this.phase === 'break') this.reset();
+    });
+  }
+
+  initAudio() {
+    if (!this.audioCtx) {
+      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+  }
+
+  playSound(type) {
+    this.initAudio();
+    if (!this.audioCtx) return;
+
+    const osc = this.audioCtx.createOscillator();
+    const gain = this.audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(this.audioCtx.destination);
+    const now = this.audioCtx.currentTime;
+
+    if (type === 'start') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(50, now);
+      osc.frequency.exponentialRampToValueAtTime(10, now + 0.4);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    } else if (type === 'end') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(600, now);
+      osc.frequency.linearRampToValueAtTime(1200, now + 0.2);
+      osc.frequency.linearRampToValueAtTime(600, now + 0.4);
+      osc.frequency.linearRampToValueAtTime(1200, now + 0.6);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.linearRampToValueAtTime(0, now + 1.0);
+      osc.start(now);
+      osc.stop(now + 1.0);
+    }
+  }
+
+  updateDisplay() {
+    const m = Math.floor(this.timeLeft / 60);
+    const s = this.timeLeft % 60;
+    this.elMinutes.textContent = m.toString().padStart(2, '0');
+    this.elSeconds.textContent = s.toString().padStart(2, '0');
+    this.elPhaseLabel.textContent = this.phase.toUpperCase();
+    this.elCycleCount.textContent = `#${this.cycle}`;
+    this.elPhaseLabel.classList.toggle('break', this.phase === 'break');
+  }
+
+  start() {
+    if (this.isRunning) return;
+    this.playSound('start');
+    this.isRunning = true;
+    this.btnStart.classList.replace('on', 'off');
+    this.btnStop.classList.replace('off', 'on');
+    this.btnStart.disabled = true;
+    this.btnStop.disabled = false;
+    this.timerId = setInterval(() => this.tick(), 1000);
   }
 
   stop() {
-    if (!this.running) return;
-    this.running = false;
-    clearInterval(this.timer);
-    this.timer = null;
-    this.els.start.disabled = false;
-    this.els.stop.disabled = true;
+    if (!this.isRunning) return;
+    this.isRunning = false;
+    this.btnStart.classList.replace('off', 'on');
+    this.btnStop.classList.replace('on', 'off');
+    this.btnStart.disabled = false;
+    this.btnStop.disabled = true;
+    clearInterval(this.timerId);
   }
 
   reset() {
     this.stop();
     this.phase = 'work';
-    this.remaining = this.workMin * 60;
     this.cycle = 1;
-    this.els.workSel.disabled = false;
-    this.els.breakSel.disabled = false;
+    this.timeLeft = parseInt(this.workMinSelect.value) * 60;
     this.updateDisplay();
-  }
-
-  configure() {
-    this.workMin = parseInt(this.els.workSel.value, 10);
-    this.breakMin = parseInt(this.els.breakSel.value, 10);
-    if (!this.running) {
-      this.remaining = this.workMin * 60;
-      this.updateDisplay();
-    }
   }
 
   tick() {
-    this.remaining--;
-
-    if (this.remaining < 0) {
-      this.switchPhase();
-    }
-
-    this.updateDisplay();
-  }
-
-  switchPhase() {
-    if (this.phase === 'work') {
-      this.phase = 'break';
-      this.remaining = this.breakMin * 60;
+    if (this.timeLeft > 0) {
+      this.timeLeft--;
+      this.updateDisplay();
     } else {
-      this.phase = 'work';
-      this.remaining = this.workMin * 60;
-      this.cycle++;
+      this.playSound('end');
+      this.phase = this.phase === 'work' ? 'break' : 'work';
+      if (this.phase === 'work') this.cycle++;
+      this.timeLeft = parseInt(this.phase === 'work' ? this.workMinSelect.value : this.breakMinSelect.value) * 60;
+      this.updateDisplay();
     }
-  }
-
-  updateDisplay() {
-    const min = Math.floor(this.remaining / 60);
-    const sec = this.remaining % 60;
-
-    this.els.minutes.textContent = String(min).padStart(2, '0');
-    this.els.seconds.textContent = String(sec).padStart(2, '0');
-    this.els.phase.textContent = this.phase === 'work' ? 'WORK' : 'BREAK';
-    this.els.phase.classList.toggle('break', this.phase === 'break');
-    this.els.cycle.textContent = `#${this.cycle}`;
   }
 }
 
